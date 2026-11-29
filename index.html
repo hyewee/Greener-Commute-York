@@ -1,2 +1,207 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#164b39"><title>York Green Transit</title><style> *{box-sizing:border-box}body{margin:0;background:#f2f6f2;color:#17382c;font:16px system-ui}header{background:#164b39;color:white;padding:28px 20px;border-top:6px solid #d71920}h1{margin:8px 0}main,header>div,footer{max-width:720px;margin:auto}main{padding:16px}nav{display:flex;gap:6px;flex-wrap:wrap}button,a.btn{background:white;border:1px solid #cbdad0;border-radius:10px;padding:12px;color:#164b39;font:inherit;cursor:pointer;text-decoration:none}button.active,.primary{background:#164b39;color:white}section{background:white;border:1px solid #dce6de;border-radius:14px;padding:18px;margin:14px 0}h2,h3{margin:0 0 10px}p{line-height:1.5}a{color:#176649}input,select{width:100%;padding:12px;border:1px solid #b8c9be;border-radius:8px;font:inherit;margin:6px 0 12px}label{display:block}small{color:#52685b}footer{padding:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{text-align:left;min-height:78px}output{font-size:28px;font-weight:bold} [hidden]{display:none!important}</style><header><div><small style="color:#cce6d5">STUDENT PROJECT · KEELE CAMPUS</small><h1>York Green Transit</h1><p>One campus. Many ways to move.</p></div></header><main><nav id="nav"></nav><div id="view"></div></main><footer><small>Independent student prototype, not an official York University service. Live arrivals and bookings are handled by external providers. No personal data is collected.</small></footer><script>
 const york='https://www.yorku.ca/transportation/', smart='https://smartcommute.ca/', maps='https://www.google.com/maps/';const link=(u,t)=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;const card=(t,d,u,l)=>`<section><h3>${t}</h3><p>${d}</p>${link(u,l)}</section>`;const pages=['Home','Transit','Free shuttles','Carpool','Stops','Savings'];const view=document.querySelector('#view');function show(p){document.querySelector('#nav').innerHTML=pages.map(x=>`<button class="${x===p?'active':''}" onclick="show('${x}')">${x}</button>`).join('');if(p==='Home')view.innerHTML=`<section><h2>Plan your trip</h2><label>From<input id="from" value="York University Keele Campus"></label><label>To<input id="to" placeholder="Enter destination"></label><button class="primary" onclick="plan()">Find transit directions</button></section><div class="grid">${pages.slice(1).map(x=>`<button onclick="show('${x}')">${x} →</button>`).join('')}<button onclick="show('More')">Cycling & fares →</button></div><section><h3>Make your next trip greener</h3><p>Discover existing transportation options without searching multiple websites.</p></section>`;if(p==='Transit')view.innerHTML=card('TTC · Bus & subway','Line 1 serves York University and Pioneer Village stations. Check routes and current arrivals with the provider.','https://www.ttc.ca/routes-and-schedules','Routes & schedules')+card('YRT','York Region bus connections.','https://www.yrt.ca/','YRT information')+card('GO Transit','Regional bus and train connections.','https://www.gotransit.com/','Plan a GO trip')+card('Brampton Transit / Züm','Regional bus connections.','https://www.brampton.ca/EN/residents/transit/Pages/Home.aspx','Routes & schedules');if(p==='Free shuttles')view.innerHTML=card('Campus shuttles','Explore Keele–Glendon and Keele–Markham services. Check current eligibility, reservation requirements, pickup points and departure times on York’s website.',york,'Official shuttle information')+card('Accessible transportation','Check York’s current mobility assistance options and eligibility.',york,'Accessibility services');if(p==='Carpool')view.innerHTML=card('Smart Commute','Find a commuting partner or offer a ride using the existing Smart Commute service. Sign in on the provider website.',smart,'Open Smart Commute')+card('Shared parking','Explore York’s carpool parking options and current eligibility.','https://www.yorku.ca/parking/','York parking information');if(p==='Stops')view.innerHTML=['York University Station','Pioneer Village Station','Pioneer Village Bus Terminal'].map(x=>card(x,'Open the map for location and walking directions.',maps+'search/?api=1&query='+encodeURIComponent(x+' Toronto Ontario'),'View map')).join('')+card('Campus shuttle pickup points','Verify current pickup locations before travelling.',york,'York transportation');if(p==='More')view.innerHTML=card('Cycling & walking','Explore campus active transportation resources.',york,'York transportation')+card('Student fares','Check current fares and eligibility.','https://www.ttc.ca/Fares-and-passes','TTC fares')+card('Regional fares','Check GO student discounts and current fares.','https://www.gotransit.com/','GO Transit');if(p==='Savings'){view.innerHTML=`<section><h2>Estimate your potential savings</h2><label>Round-trip distance (km)<input id="km" type="number" min="0" value="30"></label><label>Trips switched per week<input id="days" type="number" min="0" max="7" value="3"></label><label>New mode<select id="mode"><option value="0.125">2-person carpool</option><option value="0.083333">3-person carpool</option><option value="0.08">Bus</option><option value="0.02">Subway</option><option value="0">Walk / cycle</option></select></label><output id="result"></output><p><small>Illustrative operational emissions only. Solo car: 0.25 kg CO₂e/km; alternative factors are assumptions, not verified local factors. Carpool assumes equal sharing and no detours. Not measured reductions.</small></p></section>`;view.oninput=calc;calc()}else view.oninput=null;window.scrollTo(0,0)}function calc(){const n=Math.max(0,Number(document.querySelector('#km').value))*Math.min(7,Math.max(0,Number(document.querySelector('#days').value)))*(.25-Number(document.querySelector('#mode').value));document.querySelector('#result').textContent=n.toFixed(2)+' kg CO₂e/week'}function plan(){const a=document.querySelector('#from').value,b=document.querySelector('#to').value;if(!b.trim()){document.querySelector('#to').focus();return}window.open(maps+'dir/?api=1&origin='+encodeURIComponent(a)+'&destination='+encodeURIComponent(b)+'&travelmode=transit','_blank','noopener')}show('Home');</script></html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#164b39"><title>York Green Transit</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style> *{box-sizing:border-box}body{margin:0;background:#f2f6f2;color:#17382c;font:16px system-ui}header{background:#164b39;color:white;padding:28px 20px;border-top:6px solid #d71920}h1{margin:8px 0}main,header>div,footer{max-width:720px;margin:auto}main{padding:16px}nav{display:flex;gap:6px;flex-wrap:wrap}button,a.btn{background:white;border:1px solid #cbdad0;border-radius:10px;padding:12px;color:#164b39;font:inherit;cursor:pointer;text-decoration:none}button.active,.primary{background:#164b39;color:white}section{background:white;border:1px solid #dce6de;border-radius:14px;padding:18px;margin:14px 0}h2,h3{margin:0 0 10px}p{line-height:1.5}a{color:#176649}input,select{width:100%;padding:12px;border:1px solid #b8c9be;border-radius:8px;font:inherit;margin:6px 0 12px}label{display:block}small{color:#52685b}footer{padding:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{text-align:left;min-height:78px}output{font-size:28px;font-weight:bold} [hidden]{display:none!important}
+#trip-map,#google-map{width:100%;height:380px;border:1px solid #cbdad0;border-radius:10px;margin-top:14px}#trip-map{z-index:0}.trip-status{padding:10px;background:#f2f6f2;border-radius:8px}.comparison{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #dce6de}caption{text-align:left;font-weight:600;padding:10px 0}.best{background:#eef8ed}details{margin-top:15px}summary{cursor:pointer;font-weight:600}.assumptions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.assumptions label{font-size:14px}button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible{outline:3px solid #d71920;outline-offset:3px}.route-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}@media(max-width:480px){.assumptions{grid-template-columns:1fr}#trip-map,#google-map{height:320px}section{padding:14px}}
+
+.compare-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.ride-card{min-width:0;border:1px solid #dce6de;border-radius:16px;padding:18px;background:#f7f9f7}.ride-card.chosen{background:#ecf6ee;border-color:#a4cbb0}.ride-art{width:100%;height:72px;color:#38634c;margin:6px 0 12px}.ride-card h4{margin:0 0 16px;font-size:18px}.metric{border-top:1px solid #d5e3d8;padding-top:12px;margin-top:12px}.metric-label{display:block;font-size:13px;color:#52685b;margin-bottom:4px}.metric-value{font-size:26px;font-weight:700;letter-spacing:-.5px}.metric-unit{font-size:12px;color:#52685b;display:block}.compare-difference{background:#f2f6f2;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6}.comparison-empty{padding:20px;background:#f2f6f2;border-radius:12px;line-height:1.6}.ride-badge{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#52685b}.metric-bar{height:5px;background:#dce6de;border-radius:4px;margin-top:9px;overflow:hidden}.metric-bar span{display:block;height:100%;background:#427958}.ride-note{font-size:12px;color:#52685b;margin:8px 0 0}.route-buttons button[aria-pressed="true"]{background:#164b39;color:white}@media(max-width:400px){.ride-card{padding:12px}.metric-value{font-size:23px}.compare-pair{gap:8px}}
+.address-suggestions{border:1px solid #b8c9be;border-radius:10px;background:white;box-shadow:0 5px 18px #17382c12;max-height:260px;overflow-y:auto;margin:-4px 0 8px}.address-suggestions [role="option"]{padding:12px 14px;cursor:pointer;line-height:1.4;border-bottom:1px solid #edf1ed;font-size:14px}.address-suggestions [role="option"]:last-child{border-bottom:0}.address-suggestions [role="option"]:hover,.address-suggestions [aria-selected="true"]{background:#e6f2e9;color:#164b39}#from-search-status,#to-search-status{display:block;margin:4px 0 10px}
+</style><header><div><small style="color:#cce6d5">STUDENT PROJECT · KEELE CAMPUS</small><h1>York Green Transit</h1><p>One campus. Many ways to move.</p></div></header><main><nav id="nav"></nav><div id="view"></div></main><footer><small>Independent student prototype, not an official York University service. Live arrivals and bookings are handled by external providers. This app does not save your addresses. Map, address-search and routing providers receive the information needed to process your trip. Avoid entering sensitive locations.</small></footer><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+const york='https://www.yorku.ca/transportation/', smart='https://smartcommute.ca/', maps='https://www.google.com/maps/';const link=(u,t)=>`<a class="btn" href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;const card=(t,d,u,l)=>`<section><h3>${t}</h3><p>${d}</p>${link(u,l)}</section>`;const pages=['Home','Transit','Free shuttles','Carpool','Stops','Savings'];const view=document.querySelector('#view');function show(p){cleanupTrip();document.querySelector('#nav').innerHTML=pages.map(x=>`<button class="${x===p?'active':''}" onclick="show('${x}')">${x}</button>`).join('');if(p==='Home')view.innerHTML=`<section><h2>Plan your trip</h2>
+<form id="trip-form" onsubmit="event.preventDefault();plan()">
+<label>Starting point<input id="from" required maxlength="250" placeholder="Enter an address, including city" autocomplete="off"></label><div id="from-choice"></div><small id="from-search-status" role="status" aria-live="polite"></small>
+<button id="use-location" type="button" onclick="useCurrentLocation()">Use my current location</button>
+<p><small id="location-status" role="status" aria-live="polite">Address suggestions use Photon as you type. Allow location access to fill your starting point. Your coordinates are sent to routing providers only when you find directions. Your location is not saved.</small></p>
+<label>Destination<input id="to" required maxlength="250" value="York University Keele Campus" autocomplete="off"></label><div id="to-choice"></div><small id="to-search-status" role="status" aria-live="polite"></small>
+<label>How will you get there?<select id="trip-mode"><option value="transit">Public transit</option><option value="car">Car</option><option value="bike">Bicycle</option><option value="foot">Walking</option></select></label>
+<button id="find-trip" class="primary" type="submit">Find directions & compare</button></form>
+<p class="trip-status" id="trip-status" role="status" aria-live="polite">Enter your trip to see it here. Free walking, cycling and driving routes are estimates; transit needs a connected provider.</p>
+<div id="trip-map" role="region" aria-label="Interactive trip map"></div><iframe id="google-map" title="Google Maps transit directions" hidden allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div class="route-buttons" id="route-buttons"></div>
+<h3 style="margin-top:24px">Your trip, side by side</h3><p><small>One way · estimated cost and operational emissions</small></p>
+<div id="comparison" class="comparison" aria-live="polite">Choose your ride and find a route to compare it with driving.</div>
+<details><summary>Comparison settings & assumptions</summary><div class="assumptions" id="assumptions">
+<label>Car variable cost (CAD/km)<input id="car-cost" type="number" min="0" step="0.01" value="0.20"></label>
+<label>Parking cost for this one-way comparison (CAD)<input id="parking" type="number" min="0" step="0.01" value="0"></label>
+<label>Car emissions (kg CO₂e/km)<input id="car-co2" type="number" min="0" step="0.01" value="0.25"></label>
+<label>Bicycle cost for this trip (CAD)<input id="bike-cost" type="number" min="0" step="0.01" value="0"></label>
+</div><p><small>Starting values are illustrative assumptions, not verified local rates. Car cost includes only the variable cost you enter, plus parking; ownership costs and tolls are excluded. Walking/cycling use zero operational emissions and exclude food and equipment production. For a return journey, compare the return route separately and avoid counting parking twice.</small></p></details>
+<details id="transit-details"><summary>Add your transit fare & emissions estimate</summary><p><small>Enter your transit distance and fare, including discounts and transfers. These are your estimates, not live fare or route data.</small></p>
+<div class="assumptions" id="transit-settings"><label>Transit distance (km)<input id="transit-km" type="number" min="0.1" step="0.1" placeholder="From your transit itinerary"></label><label>Total fare (CAD)<input id="transit-fare" type="number" min="0" step="0.01" placeholder="Your fare"></label><label>Average emissions (kg CO₂e/passenger-km)<input id="transit-co2" type="number" min="0" step="0.001" value="0.08"></label></div><p><small>0.08 is an illustrative bus assumption inherited from this prototype, not a verified TTC/YRT/GO factor. Adjust for your mode mix. Transit estimates are cleared when you search a different trip.</small></p></details>
+<p><small>Map © OpenStreetMap contributors · address search: Photon · routing: OSRM/FOSSGIS. Free public services are intended for modest prototype use and may be unavailable. Routes do not account for live traffic, weather or all accessibility needs.</small></p>
+</section><div class="grid">${pages.slice(1).map(x=>`<button onclick="show('${x}')">${x} →</button>`).join('')}<button onclick="show('More')">Cycling & fares →</button></div><section><h3>Make your next trip greener</h3><p>Discover existing transportation options without searching multiple websites.</p></section>`;if(p==='Transit')view.innerHTML=card('TTC · Bus & subway','Line 1 serves York University and Pioneer Village stations. Check routes and current arrivals with the provider.','https://www.ttc.ca/routes-and-schedules','Routes & schedules')+card('YRT','York Region bus connections.','https://www.yrt.ca/','YRT information')+card('GO Transit','Regional bus and train connections.','https://www.gotransit.com/','Plan a GO trip')+card('Brampton Transit / Züm','Regional bus connections.','https://www.brampton.ca/EN/residents/transit/Pages/Home.aspx','Routes & schedules');if(p==='Free shuttles')view.innerHTML=card('Campus shuttles','Explore Keele–Glendon and Keele–Markham services. Check current eligibility, reservation requirements, pickup points and departure times on York’s website.',york,'Official shuttle information')+card('Accessible transportation','Check York’s current mobility assistance options and eligibility.',york,'Accessibility services');if(p==='Carpool')view.innerHTML=card('Smart Commute','Find a commuting partner or offer a ride using the existing Smart Commute service. Sign in on the provider website.',smart,'Open Smart Commute')+card('Shared parking','Explore York’s carpool parking options and current eligibility.','https://www.yorku.ca/parking/','York parking information');if(p==='Stops')view.innerHTML=['York University Station','Pioneer Village Station','Pioneer Village Bus Terminal'].map(x=>card(x,'Open the map for location and walking directions.',maps+'search/?api=1&query='+encodeURIComponent(x+' Toronto Ontario'),'View map')).join('')+card('Campus shuttle pickup points','Verify current pickup locations before travelling.',york,'York transportation');if(p==='More')view.innerHTML=card('Cycling & walking','Explore campus active transportation resources.',york,'York transportation')+card('Student fares','Check current fares and eligibility.','https://www.ttc.ca/Fares-and-passes','TTC fares')+card('Regional fares','Check GO student discounts and current fares.','https://www.gotransit.com/','GO Transit');if(p==='Savings'){view.innerHTML=`<section><h2>Estimate your potential savings</h2><label>Round-trip distance (km)<input id="km" type="number" min="0" value="30"></label><label>Trips switched per week<input id="days" type="number" min="0" max="7" value="3"></label><label>New mode<select id="mode"><option value="0.125">2-person carpool</option><option value="0.083333">3-person carpool</option><option value="0.08">Bus</option><option value="0.02">Subway</option><option value="0">Walk / cycle</option></select></label><output id="result"></output><p><small>Illustrative operational emissions only. Solo car: 0.25 kg CO₂e/km; alternative factors are assumptions, not verified local factors. Carpool assumes equal sharing and no detours. Not measured reductions.</small></p></section>`;view.oninput=calc;calc()}else view.oninput=null;window.scrollTo(0,0);if(p==='Home')initTrip()}function calc(){const n=Math.max(0,Number(document.querySelector('#km').value))*Math.min(7,Math.max(0,Number(document.querySelector('#days').value)))*(.25-Number(document.querySelector('#mode').value));document.querySelector('#result').textContent=n.toFixed(2)+' kg CO₂e/week'}
+// Optional: restrict this browser key to Maps Embed API and your GitHub Pages origin.
+// Leave empty for the free map, driving, walking and cycling experience.
+const GOOGLE_MAPS_EMBED_KEY = '';
+const SERVICES = {geocode:'https://photon.komoot.io/api/', routing:'https://routing.openstreetmap.de', tiles:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'};
+let locationVersion=0;
+const addressSearch={};let networkQueue=Promise.resolve();
+let tripMap=null, tripLayers=null, tripAbort=null, tripVersion=0, routeData={}, selectedPlaces={}, geoCache=new Map(), lastNetwork=0, currentTrip='';
+const el=id=>document.getElementById(id);
+const modeNames={car:'Car',bike:'Bicycle',foot:'Walking',transit:'Transit (manual estimate)'};
+function cleanupTrip(){for(const id of Object.keys(addressSearch))closeSuggestions(id);locationVersion++;tripVersion++;if(tripAbort)tripAbort.abort();if(tripMap){tripMap.remove();tripMap=null}tripLayers=null;routeData={};selectedPlaces={};currentTrip=''}
+function initTrip(){
+ if(window.L){tripMap=L.map('trip-map').setView([43.7735,-79.5019],13);L.tileLayer(SERVICES.tiles,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(tripMap);tripLayers=L.featureGroup().addTo(tripMap)}
+ else el('trip-status').textContent='The map library could not load. Check your internet connection and reload.';
+ for(const id of ['from','to'])setupAddressSearch(id);
+ el('trip-mode').addEventListener('change',()=>{displayRoute(el('trip-mode').value);compareTrips()});
+ el('assumptions').addEventListener('input',compareTrips);el('transit-settings').addEventListener('input',compareTrips);compareTrips();
+}
+function cancelLocation(){
+ locationVersion++;
+ if(el('use-location')){el('use-location').disabled=false;el('use-location').textContent='Use my current location'}
+ if(el('location-status'))el('location-status').textContent='You can enter an address or use your current location.';
+}
+function useCurrentLocation(){
+ closeSuggestions('from');
+ const button=el('use-location'), status=el('location-status');
+ if(!window.isSecureContext){status.textContent='Location access needs a secure website. Use the HTTPS GitHub Pages address, or enter your starting point manually.';return}
+ if(!navigator.geolocation){status.textContent='This browser does not support location access. Enter your starting point manually.';return}
+ const version=++locationVersion;
+ button.disabled=true;button.textContent='Finding your location…';status.textContent='Waiting for your location. Allow access if your browser asks.';
+ const active=()=>version===locationVersion&&el('use-location')===button;
+ const finish=()=>{button.disabled=false;button.textContent='Use my current location'};
+ const fail=error=>{if(!active())return;finish();const messages={1:'Location access was not allowed. You can allow it in your browser site settings, or enter an address manually.',2:'Your location could not be determined. Try again or enter an address manually.',3:'Finding your location took too long. Try again or enter an address manually.'};status.textContent=messages[error.code]||'Location access is unavailable. Enter your starting point manually.'};
+ try{navigator.geolocation.getCurrentPosition(position=>{
+  if(!active())return;
+  const {latitude,longitude,accuracy}=position.coords;
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180){fail({code:2});return}
+  invalidateTrip();
+  const label='Current location ('+latitude.toFixed(5)+', '+longitude.toFixed(5)+')';
+  el('from').value=label;el('from-choice').replaceChildren();
+  selectedPlaces.from={query:label,coords:[longitude,latitude],label};
+  finish();
+  const precision=Number.isFinite(accuracy)?' Estimated accuracy: about '+Math.ceil(accuracy)+' metres.':'';
+  status.textContent='Current location added as your starting point.'+precision+(accuracy>500?' This location is approximate; enter an address for a more precise start.':'')+' Choose your destination and find directions.';
+  el('trip-status').textContent='Current location is ready. Find directions to update the map and comparison.';
+ },fail,{enableHighAccuracy:true,timeout:15000,maximumAge:0})}catch(error){fail({code:1})}
+}
+
+function invalidateTrip(){tripVersion++;if(tripAbort)tripAbort.abort();routeData={};currentTrip='';if(tripLayers)tripLayers.clearLayers();el('google-map').hidden=true;el('google-map').removeAttribute('src');el('trip-map').hidden=false;if(tripMap)tripMap.invalidateSize();el('route-buttons').replaceChildren();el('comparison').textContent='Find directions again for the updated trip.';el('trip-status').textContent='Trip changed. Find directions to update the map and comparison.';for(const id of ['transit-km','transit-fare'])el(id).value='';el('find-trip').disabled=false}
+function fetchJSON(url,signal){const job=networkQueue.catch(()=>{}).then(()=>fetchJSONNow(url,signal));networkQueue=job.catch(()=>{});return job}
+async function fetchJSONNow(url,signal){
+ const delay=Math.max(0,1100-(Date.now()-lastNetwork));if(delay)await new Promise(r=>setTimeout(r,delay));if(signal.aborted)throw new DOMException('Cancelled','AbortError');lastNetwork=Date.now();
+ const controller=new AbortController(), cancel=()=>controller.abort();signal.addEventListener('abort',cancel,{once:true});const timer=setTimeout(cancel,18000);
+ try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error('Service temporarily unavailable');return await response.json()}finally{clearTimeout(timer);signal.removeEventListener('abort',cancel)}
+}
+function placeLabel(feature){
+ const p=feature.properties||{};
+ return [...new Set([p.name,[p.housenumber,p.street].filter(Boolean).join(' '),p.city||p.district,p.state,p.postcode,p.country].filter(Boolean))].join(', ');
+}
+async function searchAddresses(query,signal){
+ const key=query.toLowerCase();if(geoCache.has(key))return geoCache.get(key);
+ const u=new URL(SERVICES.geocode);u.search=new URLSearchParams({q:query,limit:'8',lat:'43.7735',lon:'-79.5019',lang:'en'});
+ const data=await fetchJSON(u,signal);const seen=new Set();
+ const features=(data.features||[]).filter(f=>{if(f.geometry?.type!=='Point'||f.geometry.coordinates.length!==2||!f.geometry.coordinates.every(Number.isFinite))return false;const key=placeLabel(f).toLowerCase();if(seen.has(key))return false;seen.add(key);return true}).slice(0,5);
+ if(geoCache.size>=100)geoCache.delete(geoCache.keys().next().value);geoCache.set(key,features);return features;
+}
+function closeSuggestions(id){
+ const state=addressSearch[id];if(state){state.version++;clearTimeout(state.timer);state.controller?.abort();state.items=[];state.active=-1}
+ const input=el(id);if(input){input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant')}
+ el(id+'-choice')?.replaceChildren();if(el(id+'-search-status'))el(id+'-search-status').textContent='';
+}
+function chooseAddress(id,feature){
+ const label=placeLabel(feature);closeSuggestions(id);if(id==='from')cancelLocation();invalidateTrip();
+ el(id).value=label;selectedPlaces[id]={query:label,coords:feature.geometry.coordinates,label};
+ el(id+'-search-status').textContent='Location selected.';el(id).focus();
+}
+function renderSuggestions(id,features){
+ const state=addressSearch[id],input=el(id),box=el(id+'-choice');box.replaceChildren();state.items=features;state.active=-1;
+ input.removeAttribute('aria-activedescendant');input.setAttribute('aria-expanded',String(features.length>0));
+ if(!features.length){el(id+'-search-status').textContent='No matches. Try adding a street number or city.';return}
+ const list=document.createElement('div');list.id=id+'-suggestions';list.className='address-suggestions';list.setAttribute('role','listbox');list.setAttribute('aria-label',id==='from'?'Starting point suggestions':'Destination suggestions');
+ features.forEach((feature,index)=>{const option=document.createElement('div');option.id=id+'-suggestion-'+index;option.setAttribute('role','option');option.setAttribute('aria-selected','false');option.textContent=placeLabel(feature);option.addEventListener('pointerdown',e=>e.preventDefault());option.addEventListener('click',()=>chooseAddress(id,feature));list.append(option)});box.append(list);
+ el(id+'-search-status').textContent=features.length+' suggestions. Use arrow keys and Enter, or select a location.';
+}
+function setupAddressSearch(id){
+ const input=el(id);addressSearch[id]={version:0,timer:null,controller:null,items:[],active:-1,composing:false};
+ input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');input.setAttribute('aria-controls',id+'-suggestions');input.setAttribute('aria-describedby',id+'-search-status');input.setAttribute('spellcheck','false');
+ const queue=()=>{
+  closeSuggestions(id);const state=addressSearch[id],query=input.value.trim();if(state.composing||query.length<3||selectedPlaces[id]?.query===query)return;
+  const version=state.version;el(id+'-search-status').textContent='Searching addresses…';
+  state.timer=setTimeout(async()=>{state.controller=new AbortController();try{const features=await searchAddresses(query,state.controller.signal);if(state.version!==version||el(id)!==input||input.value.trim()!==query)return;renderSuggestions(id,features)}catch(error){if(state.version===version&&el(id)===input)el(id+'-search-status').textContent='Suggestions are unavailable. Try again or use Find directions.'}},650);
+ };
+ input.addEventListener('input',()=>{if(id==='from')cancelLocation();delete selectedPlaces[id];invalidateTrip();queue()});
+ input.addEventListener('compositionstart',()=>{addressSearch[id].composing=true;closeSuggestions(id)});
+ input.addEventListener('compositionend',()=>{addressSearch[id].composing=false;queue()});
+ input.addEventListener('focus',queue);input.addEventListener('blur',()=>closeSuggestions(id));
+ input.addEventListener('keydown',event=>{
+  const state=addressSearch[id];if(event.isComposing)return;
+  if(event.key==='Escape'){event.preventDefault();closeSuggestions(id);return}
+  if(!state.items.length)return;
+  if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+   event.preventDefault();state.active=event.key==='ArrowDown'?(state.active+1)%state.items.length:(state.active<=0?state.items.length-1:state.active-1);
+   const options=el(id+'-suggestions').children;Array.from(options).forEach((option,index)=>option.setAttribute('aria-selected',String(index===state.active)));input.setAttribute('aria-activedescendant',options[state.active].id);options[state.active].scrollIntoView({block:'nearest'});
+  }else if(event.key==='Enter'){event.preventDefault();if(state.active>=0)chooseAddress(id,state.items[state.active]);else el(id+'-search-status').textContent='Choose a suggestion with the arrow keys, then press Enter.'}
+ });
+}
+async function resolvePlace(id,signal){
+ const query=el(id).value.trim();if(selectedPlaces[id]?.query===query)return selectedPlaces[id];
+ const input=el(id),features=await searchAddresses(query,signal);if(signal.aborted||el(id)!==input)return null;
+ renderSuggestions(id,features);if(!features.length)throw new Error('No matching location. Add a street number and city, then try again.');return null;
+}
+async function plan(){
+ if(!el('trip-form').reportValidity())return;
+ if(!tripMap){el('trip-status').textContent='The map could not load. Reload with an internet connection.';return}
+ const version=++tripVersion;if(tripAbort)tripAbort.abort();tripAbort=new AbortController();const signal=tripAbort.signal;
+ el('find-trip').disabled=true;el('trip-status').textContent='Looking up your trip…';routeData={};tripLayers.clearLayers();el('comparison').textContent='Preparing comparison…';el('route-buttons').replaceChildren();el('google-map').hidden=true;el('google-map').removeAttribute('src');el('trip-map').hidden=false;tripMap.invalidateSize();
+ try{
+  const origin=await resolvePlace('from',signal), destination=await resolvePlace('to',signal);if(version!==tripVersion)return;
+  if(!origin||!destination){el('trip-status').textContent='Select the matching address suggestions above, then find directions.';el('comparison').textContent='Confirm locations to calculate the trip.';return}
+  const identity=JSON.stringify([origin.coords,destination.coords]);if(identity!==currentTrip){for(const id of ['transit-km','transit-fare'])el(id).value=''}currentTrip=identity;
+  routeData.origin=origin;routeData.destination=destination;displayRoute('transit');
+  const failures=[];
+  for(const mode of ['car','bike','foot']){
+   el('trip-status').textContent='Calculating '+modeNames[mode].toLowerCase()+' route…';
+   try{const coordinates=origin.coords.join(',')+';'+destination.coords.join(',');const profile=mode==='car'?'driving':mode;const data=await fetchJSON(SERVICES.routing+'/routed-'+mode+'/route/v1/'+profile+'/'+coordinates+'?overview=full&geometries=geojson&steps=false',signal);if(version!==tripVersion)return;const r=data.routes?.[0];if(data.code!=='Ok'||!r||!Number.isFinite(r.distance)||!Number.isFinite(r.duration))throw new Error('No route');routeData[mode]={km:r.distance/1000,minutes:r.duration/60,geometry:r.geometry}}catch(e){if(signal.aborted)throw e;failures.push(modeNames[mode])}
+  }
+  if(version!==tripVersion)return;
+  for(const mode of ['car','bike','foot','transit']){const button=document.createElement('button');button.type='button';button.textContent=mode==='transit'?'Transit':modeNames[mode];button.addEventListener('click',()=>{el('trip-mode').value=mode;displayRoute(mode);compareTrips()});el('route-buttons').append(button)}
+  displayRoute(el('trip-mode').value);if(failures.length)el('trip-status').textContent+=' Unavailable routes: '+failures.join(', ')+'. Retry later.';compareTrips();
+ }catch(error){if(version!==tripVersion)return;el('trip-status').textContent=error.name==='AbortError'?'The request timed out. Please try again.':error.message;el('comparison').textContent='A complete comparison is not available. Please retry.'}
+ finally{if(version===tripVersion&&el('find-trip'))el('find-trip').disabled=false}
+}
+function displayRoute(mode){
+ if(!tripMap||!routeData.origin)return;tripLayers.clearLayers();el('google-map').hidden=true;el('google-map').removeAttribute('src');el('trip-map').hidden=false;tripMap.invalidateSize();
+ for(const [key,label] of [['origin','Start'],['destination','Destination']]){const p=routeData[key];const text=document.createElement('span');text.textContent=label+': '+p.label;L.marker([p.coords[1],p.coords[0]]).bindPopup(text).addTo(tripLayers)}
+ if(mode==='transit'){
+  if(GOOGLE_MAPS_EMBED_KEY){const u=new URL('https://www.google.com/maps/embed/v1/directions');u.search=new URLSearchParams({key:GOOGLE_MAPS_EMBED_KEY,origin:routeData.origin.coords.slice().reverse().join(','),destination:routeData.destination.coords.slice().reverse().join(','),mode:'transit'});el('google-map').src=u;el('google-map').hidden=false;el('trip-map').hidden=true;el('trip-status').textContent='Transit directions are provided inside the map by Google. Availability depends on local coverage. Enter itinerary values below to include transit in the comparison.'}
+  else el('trip-status').textContent='Start and destination shown. Transit routing is not connected; no transit route or arrival times are shown. You can add your own transit estimate below. Walking and cycling routes are available with the buttons below.';
+ }else if(routeData[mode]){L.geoJSON(routeData[mode].geometry,{style:{color:'#176649',weight:5}}).addTo(tripLayers);el('trip-status').textContent=modeNames[mode]+': '+routeData[mode].km.toFixed(1)+' km · about '+Math.round(routeData[mode].minutes)+' min. Estimated route; no live traffic.'}
+ else el('trip-status').textContent='This route is unavailable. Only the start and destination are shown.';
+ tripMap.fitBounds(tripLayers.getBounds(),{padding:[25,25],maxZoom:16});
+}
+function numberInput(id){const input=el(id);return input.value.trim()!==''&&input.validity.valid?Number(input.value):NaN}
+function rideIcon(mode){
+ const shapes={
+ car:'<path d="M14 45h68l-5-17H28l-9 17v15h7m13 0h25m13 0h5V45M30 28l7-12h26l12 12M40 18v10m20-10v10"/><circle cx="32" cy="59" r="8"/><circle cx="71" cy="59" r="8"/><path d="M26 39h9m31 0h9"/>',
+ bike:'<circle cx="24" cy="53" r="16"/><circle cx="77" cy="53" r="16"/><path d="M24 53l17-29 18 29H24l13-22h29l11 22M59 53l10-36h-9M35 24h15"/>',
+ foot:'<circle cx="56" cy="14" r="8"/><path d="M48 27l-9 22 19 10 8 15M41 47L29 70M48 27l13 16h15M44 31L28 42H16"/>',
+ transit:'<rect x="23" y="8" width="52" height="57" rx="10"/><path d="M23 37h52M49 16v21M33 16h32M32 65v7m34-7v7"/><circle cx="35" cy="51" r="4"/><circle cx="63" cy="51" r="4"/>'};
+ return '<svg class="ride-art" viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shapes[mode]+'</svg>';
+}
+function comparisonValues(mode){
+ const valid=ids=>ids.every(id=>Number.isFinite(numberInput(id)));
+ if(mode==='car')return routeData.car&&valid(['car-cost','parking','car-co2'])?{cost:routeData.car.km*numberInput('car-cost')+numberInput('parking'),co2:routeData.car.km*numberInput('car-co2')}:null;
+ if(mode==='transit')return valid(['transit-km','transit-fare','transit-co2'])?{cost:numberInput('transit-fare'),co2:numberInput('transit-km')*numberInput('transit-co2')}:null;
+ if(!routeData[mode])return null;
+ return mode==='foot'?{cost:0,co2:0}:valid(['bike-cost'])?{cost:numberInput('bike-cost'),co2:0}:null;
+}
+function compareTrips(){
+ const box=el('comparison'), mode=el('trip-mode').value;
+ el('transit-details').hidden=mode!=='transit';
+ for(const button of el('route-buttons').children)button.setAttribute('aria-pressed',String(button.textContent===(mode==='transit'?'Transit':modeNames[mode])));
+ if(!routeData.origin){box.innerHTML='<p class="comparison-empty">Choose your ride and find a route to compare it with driving.</p>';return}
+ if(mode==='car'){box.innerHTML='<p class="comparison-empty">Driving selected. Choose <strong>Public transit, Bicycle or Walking</strong> to see its cost and emissions next to your car trip.</p>';return}
+ const car=comparisonValues('car'), other=comparisonValues(mode), name=mode==='transit'?'Public transit':modeNames[mode];
+ const maxCost=Math.max(car?.cost||0,other?.cost||0), maxCO2=Math.max(car?.co2||0,other?.co2||0);
+ const metric=(label,value,unit,max)=>'<div class="metric"><span class="metric-label">'+label+'</span><strong class="metric-value">'+(value===undefined?'—':(label==='Cost'?'$':'')+value.toFixed(2))+'</strong><span class="metric-unit">'+unit+'</span><div class="metric-bar" aria-hidden="true"><span style="width:'+(value!==undefined&&max>0?Math.min(100,value/max*100):0)+'%"></span></div></div>';
+ const panel=(kind,title,data)=>'<article class="ride-card '+(kind==='car'?'':'chosen')+'" aria-label="'+title+' comparison"><span class="ride-badge">'+(kind==='car'?'Baseline':'Your choice')+'</span>'+rideIcon(kind)+'<h4>'+title+'</h4>'+metric('Cost',data?.cost,'CAD / trip',maxCost)+metric('Emissions',data?.co2,'kg CO₂e / trip',maxCO2)+(kind==='transit'?'<p class="ride-note">Your manual estimate</p>':'')+'</article>';
+ box.innerHTML='<div class="compare-pair">'+panel('car','Car',car)+panel(mode,name,other)+'</div>';
+ const note=document.createElement('p');note.className='compare-difference';
+ if(!car)note.textContent='Car estimate unavailable. Find a route and check the calculation settings below.';
+ else if(!other)note.textContent=mode==='transit'?'Add your transit distance and fare below to complete this comparison.':'This estimate is unavailable. Retry the route or check the calculation settings below.';
+ else {const cost=Number((car.cost-other.cost).toFixed(2)),co2=Number((car.co2-other.co2).toFixed(2));note.textContent=name+': '+(cost===0?'same cost':cost>0?'save $'+cost.toFixed(2):'$'+Math.abs(cost).toFixed(2)+' more')+' · '+(co2===0?'same emissions':Math.abs(co2).toFixed(2)+' kg CO₂e '+(co2>0?'less':'more'))+' per trip.'}
+ box.append(note);
+ const disclaimer=document.createElement('p');disclaimer.className='ride-note';disclaimer.textContent='Illustrative estimates. Adjust fares and emission factors below. Walking and cycling: zero operational emissions.';box.append(disclaimer);
+}
+show('Home');</script></html>
